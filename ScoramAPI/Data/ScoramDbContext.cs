@@ -48,6 +48,8 @@ namespace ScoramAPI.Data
         // STUDENT REVIEWS + LANDING CONTENT -- see Models/StudentReviewModels.cs.
         public DbSet<StudentReview> StudentReviews => Set<StudentReview>();
         public DbSet<LandingContentItem> LandingContentItems => Set<LandingContentItem>();
+        // OUR TEAM -- leadership members shown on the public Our Team page. See Models/TeamMemberModels.cs.
+        public DbSet<TeamMember> TeamMembers => Set<TeamMember>();
         public DbSet<Question> Questions => Set<Question>();
         public DbSet<QuestionSolution> QuestionSolutions => Set<QuestionSolution>();
         public DbSet<QuestionReport> QuestionReports => Set<QuestionReport>();
@@ -1754,6 +1756,16 @@ namespace ScoramAPI.Data
             // Public listing (Approved, newest first) and the admin queue (by status).
             modelBuilder.Entity<StudentReview>().HasIndex(r => new { r.Status, r.UpdatedAt });
             modelBuilder.Entity<LandingContentItem>().HasKey(i => i.Key);
+
+            // ==========================================================================
+            // OUR TEAM -- leadership members (public Our Team page + Admin > Team Management)
+            // ==========================================================================
+            // Public list: active members in display order (the secondary CreatedAt/Id keys make the order stable).
+            modelBuilder.Entity<TeamMember>().HasIndex(m => new { m.IsActive, m.DisplayOrder });
+            // A seeded member can exist only once, even if two app instances start at the same moment.
+            modelBuilder.Entity<TeamMember>().HasIndex(m => m.SeedKey)
+                .IsUnique()
+                .HasFilter("[SeedKey] IS NOT NULL");
         }
     }
 

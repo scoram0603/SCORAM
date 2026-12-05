@@ -18,16 +18,13 @@ import {
   Trophy,
 } from "lucide-react";
 
+// PUBLIC NAVBAR -- intentionally just these two destinations (the account actions Login / Download App / Register are
+// buttons in LandingNavbar). Only the navbar changed: the product pages (PYP Practice, PYQs, Tests, Mock Tests,
+// Quizzes, Community), their routes and APIs, and the pricing / FAQ content on the landing page all still exist, and
+// the product pages are still linked from the footer (footerLinks below).
 export const navLinks = [
   { label: "Home", href: "#top" },
-  { label: "PYP Practice", to: "/pyq" },
-  { label: "PYQs", to: "/question-bank" },
-  { label: "Tests", to: "/tests" },
-  { label: "Mock Tests", to: "/tests/mock" },
-  { label: "Quizzes", to: "/quizzes" },
-  { label: "Community", to: "/chat" },
-  { label: "The Vision", to: "/our-team" },
-  { label: "Pricing", href: "#faq" },
+  { label: "Our Team", to: "/our-team" },
 ];
 
 export const footerLinks = {

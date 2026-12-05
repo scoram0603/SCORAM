@@ -52,6 +52,7 @@ const ModerationOverview = lazyWithRetry(() => import("./pages/ModerationOvervie
 const RolesPermissions = lazyWithRetry(() => import("./pages/RolesPermissions"));
 const StudentReviews = lazyWithRetry(() => import("./pages/StudentReviews"));
 const LandingContentManagement = lazyWithRetry(() => import("./pages/LandingContentManagement"));
+const TeamManagement = lazyWithRetry(() => import("./pages/TeamManagement"));
 
 function AdminRoutes() {
   return (
@@ -124,6 +125,11 @@ function AdminRoutes() {
           {/* LANDING PAGE: replaceable landing images + Smart Progress section copy */}
           <Route element={<RequireAdminPermission permission="ManageLandingContent" />}>
             <Route path="landing-content" element={<LandingContentManagement />} />
+          </Route>
+
+          {/* TEAM: leadership members shown on the public Our Team page */}
+          <Route element={<RequireAdminPermission permission="ManageTeam" />}>
+            <Route path="team" element={<TeamManagement />} />
           </Route>
 
           {/* USER FEEDBACK: submissions from the floating Feedback button on the student app */}

@@ -19,7 +19,7 @@ namespace ScoramAPI.Services
 
         /// <summary>Folders served anonymously by "/uploads/{folder}/{file}": images shown on public pages
         /// and on other students' screens (question and stimulus images, avatars, exam and organization
-        /// logos, group-chat room icons, landing-page media). Matched case-insensitively.</summary>
+        /// logos, group-chat room icons, landing-page media, leadership photos). Matched case-insensitively.</summary>
         public static readonly IReadOnlySet<string> PublicFolders = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
             "question-images",
@@ -29,6 +29,8 @@ namespace ScoramAPI.Services
             "organization-logos",
             "chat-room-icons",
             "landing",
+            // Leadership photos on the public Our Team page (Admin > Team Management). Public by design, like "landing".
+            "team-members",
         };
 
         private static readonly IReadOnlySet<string> PrivateFolders = new HashSet<string>(StringComparer.OrdinalIgnoreCase)

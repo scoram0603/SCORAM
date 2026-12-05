@@ -1,30 +1,64 @@
-import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { Menu, X, ArrowRight, Smartphone } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { Menu, X, Smartphone } from "lucide-react";
 import defaultLogo from "../../assets/scoram-logo-horizontal.png";
 import { navLinks } from "../../data/landingContent";
 import LandingLink from "./LandingLink";
 import { useSlotImage } from "../../hooks/useSlotImage";
+import { normalizeLandingHref } from "../../utils/scrollNav";
 
-// Every item goes through LandingLink: "Home" is a real route link ("/") that returns to the top of the page
-// (or navigates to the landing page from anywhere else), and section anchors become "/#section".
-function NavItem({ item, onClick, className }) {
-  return <LandingLink item={item} onClick={onClick} className={className} />;
+// PUBLIC NAVBAR
+//   desktop (lg and up):  logo | Home  Our Team | Login  [Download App]  [Register]
+//   below lg:             logo | hamburger -> drawer with Home, Our Team, Login, Download App, Register
+// The centre links come from navLinks (data/landingContent.js). Login / Download App / Register stay real routes
+// (/login, /download-app, /register) with plain-text anchors so search engines can read them as primary actions.
+// Nothing here reads the signed-in state -- the landing/legal pages are the same for everyone, as before.
+
+const DESKTOP_LINK = "relative whitespace-nowrap rounded-lg px-3.5 py-2 text-[15px] font-medium transition-colors";
+const DRAWER_LINK = "block rounded-xl px-3 py-3 text-[15px] font-medium transition-colors";
+
+// A link is "current" when it points at the page we are on. "Home" is the landing page ("/").
+function useIsCurrent() {
+  const { pathname } = useLocation();
+  return (item) => {
+    const target = normalizeLandingHref(item.to ?? item.href);
+    const path = typeof target === "string" ? target.split("#")[0] || "/" : "";
+    return path === pathname;
+  };
+}
+
+function DesktopNavItem({ item, current }) {
+  return (
+    <LandingLink
+      item={item}
+      aria-current={current ? "page" : undefined}
+      className={`${DESKTOP_LINK} ${
+        current ? "bg-primary-50 text-primary-600" : "text-ink-600 hover:bg-surface hover:text-primary-600"
+      }`}
+    />
+  );
 }
 
 export default function LandingNavbar() {
-  const [scrolled, setScrolled] = useState(false);
-  const [drawerOpen, setDrawerOpen] = useState(false);
+  // The drawer is open only for the page it was opened on, so whatever way of navigating (link, back button) is
+  // used, it can never stay open on the next page. (Stored as the pathname it was opened at -- no effect needed.)
+  const { pathname } = useLocation();
+  const [openedAt, setOpenedAt] = useState(null);
+  const drawerOpen = openedAt === pathname;
+  const setDrawerOpen = useCallback(
+    (next) => setOpenedAt((current) => ((typeof next === "function" ? next(current === pathname) : next) ? pathname : null)),
+    [pathname],
+  );
+  const isCurrent = useIsCurrent();
+  const menuButtonRef = useRef(null);
+  const closeButtonRef = useRef(null);
+  const drawerRef = useRef(null);
+  const wasOpen = useRef(false);
   // Admin-managed logo with a centralised fallback to the bundled default (never a broken image).
   const { src: logoSrc, onError: onLogoError } = useSlotImage("logo");
   const logo = logoSrc || defaultLogo;
 
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  const closeDrawer = useCallback(() => setDrawerOpen(false), [setDrawerOpen]);
 
   // Lock body scroll while the mobile drawer is open.
   useEffect(() => {
@@ -34,90 +68,113 @@ export default function LandingNavbar() {
     };
   }, [drawerOpen]);
 
+  // Keyboard: Esc closes, Tab stays inside the open drawer; focus moves into the drawer on open and back to the
+  // menu button on close.
+  useEffect(() => {
+    if (drawerOpen) {
+      wasOpen.current = true;
+      closeButtonRef.current?.focus();
+    } else if (wasOpen.current) {
+      wasOpen.current = false;
+      menuButtonRef.current?.focus();
+    }
+    if (!drawerOpen) return undefined;
+
+    function onKeyDown(event) {
+      if (event.key === "Escape") {
+        setDrawerOpen(false);
+        return;
+      }
+      if (event.key !== "Tab" || !drawerRef.current) return;
+      const focusable = drawerRef.current.querySelectorAll("a[href], button:not([disabled])");
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [drawerOpen, setDrawerOpen]);
+
   return (
     <>
-      <header
-        id="top"
-        className={`sticky top-0 z-40 transition-all ${
-          scrolled ? "bg-white/95 shadow-card backdrop-blur" : "bg-white/70 backdrop-blur-sm"
-        }`}
-      >
-        <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:h-20 lg:px-8" aria-label="Main">
-          <LandingLink item={{ href: "#top" }} className="flex shrink-0 items-center" aria-label="SCORAM home">
+      <header id="top" className="sticky top-0 z-40 border-b border-primary-100 bg-white">
+        <nav
+          className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:grid lg:h-20 lg:grid-cols-[1fr_auto_1fr] lg:px-8"
+          aria-label="Main"
+        >
+          <LandingLink item={{ href: "#top" }} className="flex shrink-0 items-center lg:justify-self-start" aria-label="SCORAM home">
             <img src={logo} onError={onLogoError} alt="SCORAM — Learn, Discuss, Score" className="h-9 w-auto lg:h-11" />
           </LandingLink>
 
-          <div className="hidden items-center gap-5 xl:flex 2xl:gap-7">
+          {/* Centre: the two destinations. The 1fr / auto / 1fr grid keeps them truly centred whatever the width of
+              the logo and the buttons on either side. */}
+          <div className="hidden items-center gap-1 lg:flex">
             {navLinks.map((item) => (
-              <NavItem
-                key={item.label}
-                item={item}
-                className="text-[15px] font-medium text-ink-600 transition-colors hover:text-primary-600"
-              />
+              <DesktopNavItem key={item.label} item={item} current={isCurrent(item)} />
             ))}
           </div>
 
-          {/* Account actions -- real, separate URLs (/login, /register, /download-app) with plain-text anchors so
-              search engines can read them as the site's primary actions (sitelink candidates). */}
-          <div className="hidden items-center gap-2.5 lg:flex">
+          <div className="hidden items-center gap-2.5 lg:flex lg:justify-self-end">
             <Link
               to="/login"
-              className="rounded-xl border border-primary-100 bg-white px-4 py-2.5 text-sm font-semibold text-primary-600 transition-colors hover:bg-primary-50"
+              className="whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-semibold text-primary-600 transition-colors hover:bg-surface"
             >
               Login
             </Link>
             <Link
               to="/download-app"
-              className="flex items-center gap-1.5 rounded-xl border border-primary-100 bg-white px-4 py-2.5 text-sm font-semibold text-primary-600 transition-colors hover:bg-primary-50"
+              className="flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-primary-500 bg-white px-4 py-2.5 text-sm font-semibold text-primary-500 transition-colors hover:bg-primary-50"
             >
-              <Smartphone className="h-4 w-4" strokeWidth={2.25} />
+              <Smartphone className="h-4 w-4" strokeWidth={2.25} aria-hidden="true" />
               Download App
             </Link>
             <Link
               to="/register"
-              className="flex items-center gap-1.5 rounded-xl bg-primary-600 px-5 py-2.5 text-sm font-semibold text-white shadow-floating transition-colors hover:bg-primary-700"
+              className="whitespace-nowrap rounded-xl bg-primary-500 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-600"
             >
               Register
-              <ArrowRight className="h-4 w-4" strokeWidth={2.5} />
             </Link>
           </div>
 
-          {/* Was `lg:hidden` while the nav links above only appeared at `xl:flex` -- between 1024px
-              and 1280px that left no hamburger AND no visible nav links, so those links were
-              completely unreachable at that viewport width. Now hidden at exactly the breakpoint
-              where the full nav list takes over, so there's never a dead zone. */}
+          {/* Hidden at exactly the breakpoint where the desktop links take over (lg), so there is never a width
+              with neither a hamburger nor visible links. */}
           <button
+            ref={menuButtonRef}
             type="button"
             onClick={() => setDrawerOpen((open) => !open)}
             aria-label={drawerOpen ? "Close menu" : "Open menu"}
             aria-expanded={drawerOpen}
-            className="flex h-10 w-10 items-center justify-center rounded-xl border border-primary-100 bg-white text-primary-600 xl:hidden"
+            aria-controls="landing-mobile-menu"
+            className="flex h-10 w-10 items-center justify-center rounded-xl border border-primary-100 bg-white text-primary-600 lg:hidden"
           >
             {drawerOpen ? <X className="h-5 w-5" strokeWidth={2.25} /> : <Menu className="h-5 w-5" strokeWidth={2.25} />}
           </button>
         </nav>
       </header>
 
-      {/* Mobile drawer -- deliberately rendered as a SIBLING of <header>, not nested inside it.
-          <header> always carries `backdrop-blur`/`backdrop-blur-sm` (line above), and on iOS
-          Safari an element with `backdrop-filter` establishes a new containing block for any
-          `position: fixed` descendant -- so this drawer (fixed inset-0) was being confined to
-          header's own ~64-80px height instead of the full viewport. That's what made the drawer's
-          own mini-header (logo + X) render, immediately squeeze out the nav-links list, and push
-          the Login/Sign Up footer up to overlap the Hero section right below it. Keeping the
-          drawer outside <header> entirely sidesteps that quirk -- it's still positioned via its
-          own `fixed inset-0` relative to the real viewport. Hides at `xl` to match the trigger
-          button above. */}
+      {/* Mobile drawer -- deliberately a SIBLING of <header>, not nested in it: an ancestor with backdrop-filter
+          would become the containing block of this `position: fixed` drawer on iOS Safari and confine it to the
+          header's height. `inert` while closed keeps its links out of the tab order and away from screen readers. */}
       <div
-        className={`fixed inset-0 z-50 transition-opacity xl:hidden ${
+        id="landing-mobile-menu"
+        inert={!drawerOpen}
+        className={`fixed inset-0 z-50 transition-opacity lg:hidden ${
           drawerOpen ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
         }`}
       >
+        <div className="absolute inset-0 bg-primary-900/50" onClick={closeDrawer} aria-hidden="true" />
         <div
-          className="absolute inset-0 bg-primary-900/50 backdrop-blur-sm"
-          onClick={() => setDrawerOpen(false)}
-        />
-        <div
+          ref={drawerRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Main menu"
           className={`absolute right-0 top-0 flex h-full w-[82%] max-w-sm flex-col bg-white shadow-cardHover transition-transform duration-300 ${
             drawerOpen ? "translate-x-0" : "translate-x-full"
           }`}
@@ -125,8 +182,9 @@ export default function LandingNavbar() {
           <div className="flex items-center justify-between border-b border-primary-100 px-5 py-4">
             <img src={logo} onError={onLogoError} alt="SCORAM" className="h-8 w-auto" />
             <button
+              ref={closeButtonRef}
               type="button"
-              onClick={() => setDrawerOpen(false)}
+              onClick={closeDrawer}
               aria-label="Close menu"
               className="flex h-9 w-9 items-center justify-center rounded-xl text-ink-600 hover:bg-surface"
             >
@@ -135,37 +193,38 @@ export default function LandingNavbar() {
           </div>
 
           <div className="flex flex-1 flex-col gap-1 overflow-y-auto px-3 py-4">
-            {navLinks.map((item) => (
-              <NavItem
-                key={item.label}
-                item={item}
-                onClick={() => setDrawerOpen(false)}
-                className="rounded-xl px-3 py-3 text-[15px] font-medium text-ink-900 hover:bg-surface"
-              />
-            ))}
+            {navLinks.map((item) => {
+              const current = isCurrent(item);
+              return (
+                <LandingLink
+                  key={item.label}
+                  item={item}
+                  onClick={closeDrawer}
+                  aria-current={current ? "page" : undefined}
+                  className={`${DRAWER_LINK} ${current ? "bg-primary-50 text-primary-600" : "text-ink-900 hover:bg-surface"}`}
+                />
+              );
+            })}
+            <Link to="/login" onClick={closeDrawer} className={`${DRAWER_LINK} text-ink-900 hover:bg-surface`}>
+              Login
+            </Link>
           </div>
 
           <div className="flex flex-col gap-2 border-t border-primary-100 p-4 safe-bottom">
             <Link
+              to="/download-app"
+              onClick={closeDrawer}
+              className="flex items-center justify-center gap-2 rounded-xl border border-primary-500 bg-white px-4 py-3 text-center text-sm font-semibold text-primary-500"
+            >
+              <Smartphone className="h-4 w-4" strokeWidth={2.25} aria-hidden="true" />
+              Download App
+            </Link>
+            <Link
               to="/register"
-              onClick={() => setDrawerOpen(false)}
-              className="rounded-xl bg-primary-600 px-4 py-3 text-center text-sm font-semibold text-white"
+              onClick={closeDrawer}
+              className="rounded-xl bg-primary-500 px-4 py-3 text-center text-sm font-semibold text-white"
             >
               Register
-            </Link>
-            <Link
-              to="/login"
-              onClick={() => setDrawerOpen(false)}
-              className="rounded-xl border border-primary-100 bg-white px-4 py-3 text-center text-sm font-semibold text-primary-600"
-            >
-              Login
-            </Link>
-            <Link
-              to="/download-app"
-              onClick={() => setDrawerOpen(false)}
-              className="rounded-xl border border-primary-100 bg-white px-4 py-3 text-center text-sm font-semibold text-primary-600"
-            >
-              Download App
             </Link>
           </div>
         </div>

@@ -20,10 +20,14 @@ namespace ScoramAPI.Controllers
     {
         private static int _reviewsVersion;
         private static int _landingVersion;
+        private static int _teamVersion;
         public static int ReviewsVersion => Volatile.Read(ref _reviewsVersion);
         public static int LandingVersion => Volatile.Read(ref _landingVersion);
+        public static int TeamVersion => Volatile.Read(ref _teamVersion);
         public static void BumpReviews() => Interlocked.Increment(ref _reviewsVersion);
         public static void BumpLanding() => Interlocked.Increment(ref _landingVersion);
+        // OUR TEAM -- bumped by every team-member change (create / edit / status / delete), see TeamMembersController.
+        public static void BumpTeam() => Interlocked.Increment(ref _teamVersion);
     }
 
     // STUDENT REVIEWS -- student side (own review only).

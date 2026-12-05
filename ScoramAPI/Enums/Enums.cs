@@ -257,7 +257,11 @@ namespace ScoramAPI.Enums
         ModerateReviews,
         // Landing page content (admin > Landing Page): replace the landing-page logo / feature / founder images
         // and edit the Smart Progress section. Stored by NAME, no migration needed.
-        ManageLandingContent
+        ManageLandingContent,
+        // Team Management (admin > Team Management): add / edit / reorder / activate / delete the leadership members
+        // shown on the public "Our Team" page, including their photos. Stored by NAME (nvarchar(30)), no migration
+        // needed. Not granted automatically to any existing Admin -- a Super Admin grants it (SuperAdmin holds it implicitly).
+        ManageTeam
     }
 
     // Deliberately a small fixed set, per product decision -- not the free-text Language field

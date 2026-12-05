@@ -160,6 +160,9 @@ function AppRoutes() {
           so these are top-level routes rather than nested under AppLayout or AuthLayout. */}
       <Route element={<SuspenseOutlet />}>
         <Route path="our-team" element={<OurTeam />} />
+        {/* The page was called "The Vision" -- these redirects keep old links, bookmarks and search results working. */}
+        <Route path="vision" element={<Navigate to="/our-team" replace />} />
+        <Route path="the-vision" element={<Navigate to="/our-team" replace />} />
         <Route path="download-app" element={<DownloadApp />} />
         <Route path="privacy-policy" element={<PrivacyPolicy />} />
         <Route path="terms-and-conditions" element={<Terms />} />

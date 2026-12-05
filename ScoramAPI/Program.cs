@@ -612,4 +612,18 @@ catch (Exception ex)
         "Business ID backfill failed at startup (likely: migrations not yet applied). Nothing was changed; it will be retried on the next restart.");
 }
 
+// ---------- Our Team initial records ----------
+// One-time, idempotent: inserts the Founder, Co-Founder and the two new leadership members only if it has never run
+// (a marker row records that it did), so it never duplicates, overwrites an admin's edit or re-adds a deleted member.
+try
+{
+    await ScoramAPI.Services.TeamMemberSeeder.RunAsync(app.Services, app.Logger);
+}
+catch (Exception ex)
+{
+    app.Logger.LogError(
+        ex,
+        "Team members seed failed at startup (likely: migrations not yet applied). Nothing was changed; it will be retried on the next restart.");
+}
+
 app.Run();

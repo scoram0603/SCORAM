@@ -113,10 +113,10 @@ export const SEO_ROUTES = {
   },
   ourTeam: {
     path: "/our-team",
-    title: "The Vision – Meet the People Behind SCORAM",
+    title: "Our Team | SCORAM",
     description:
-      "Meet the people behind SCORAM — built with a purpose to help aspirants prepare with greater clarity, confidence, and direction.",
-    h1: "The People Building SCORAM",
+      "Meet the leadership team behind SCORAM, working together to make competitive exam preparation smarter, accessible, and more effective.",
+    h1: "Meet Our Leadership Team",
     changefreq: "yearly",
     priority: "0.4",
   },
@@ -164,7 +164,7 @@ export const PRIMARY_LINKS = [
   { label: "Practice & Mock Tests", path: "/tests" },
   { label: "Discussions", path: "/discussions" },
   { label: "Community Chat", path: "/chat" },
-  { label: "The Vision", path: "/our-team" },
+  { label: "Our Team", path: "/our-team" },
 ];
 
 const abs = (siteUrl, path) => `${siteUrl}${path === "/" ? "/" : path}`;

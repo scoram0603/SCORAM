@@ -4,7 +4,7 @@ import {
   ShieldCheck, ShieldAlert, Lightbulb, Flag, Library, ChevronsLeft, ChevronsRight, PenLine, Trophy,
   GraduationCap, Zap, Building2, LockKeyhole, BookOpen, MessageSquareText, Layers, PencilRuler,
   BarChart3, UserCog, FileDown, Megaphone, SlidersHorizontal, MonitorSmartphone, LifeBuoy, HeartPulse,
-  ShieldQuestion, Fingerprint, ChevronDown, Search, X, Gavel, Star, LayoutTemplate, ListTree,
+  ShieldQuestion, Fingerprint, ChevronDown, Search, X, Gavel, Star, LayoutTemplate, ListTree, UsersRound,
 } from "lucide-react";
 import { NavLink, useLocation } from "react-router-dom";
 import logoMark from "../../assets/scoram-logo-square.png";
@@ -94,6 +94,7 @@ const NAV_GROUPS = [
     items: [
       { to: "/admin/notifications", label: "Notifications", icon: Megaphone, permission: "PostNotices" },
       { to: "/admin/landing-content", label: "Landing Page", icon: LayoutTemplate, permission: "ManageLandingContent" },
+      { to: "/admin/team", label: "Team Management", icon: UsersRound, permission: "ManageTeam" },
     ],
   },
   {

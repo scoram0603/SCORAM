@@ -26,6 +26,7 @@ export const PERMISSIONS = [
   { key: "ExportReports", group: "Platform", label: "Export Reports", hint: "Download CSV / Excel reports (each report also needs the permission for its data)" },
   { key: "ManageAppConfig", group: "Platform", label: "Manage App Configuration", hint: "Feature flags, maintenance mode, app version policy and the config change history. Critical settings stay Super Admin only." },
   { key: "ManageLandingContent", group: "Platform", label: "Manage Landing Page", hint: "Replace landing-page images (logo, feature images, founder photos) and edit the Smart Progress section" },
+  { key: "ManageTeam", group: "Platform", label: "Manage Team", hint: "Add, edit, reorder, activate/deactivate and delete the leadership members shown on the public Our Team page" },
   { key: "Audit", group: "Platform", label: "Audit", hint: "View the audit log of admin activity (publishes, rejections, deletions, permission changes)" },
 ];
 
