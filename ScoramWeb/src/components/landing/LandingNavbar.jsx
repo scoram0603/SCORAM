@@ -8,13 +8,13 @@ import { useSlotImage } from "../../hooks/useSlotImage";
 import { normalizeLandingHref } from "../../utils/scrollNav";
 
 // PUBLIC NAVBAR
-//   desktop (lg and up):  logo | Home  Our Team | Login  [Download App]  [Register]
-//   below lg:             logo | hamburger -> drawer with Home, Our Team, Login, Download App, Register
+//   desktop (lg and up):  logo | Home  Inside SCORAM | Login  [Download App]  [Register]
+//   below lg:             logo | hamburger -> drawer with Home, Inside SCORAM, Login, Download App, Register
 // The centre links come from navLinks (data/landingContent.js). Login / Download App / Register stay real routes
 // (/login, /download-app, /register) with plain-text anchors so search engines can read them as primary actions.
 // Nothing here reads the signed-in state -- the landing/legal pages are the same for everyone, as before.
 
-const DESKTOP_LINK = "relative whitespace-nowrap rounded-lg px-3.5 py-2 text-[15px] font-medium transition-colors";
+const DESKTOP_LINK = "relative whitespace-nowrap rounded-full px-3.5 py-2 text-[15px] font-medium transition-colors";
 const DRAWER_LINK = "block rounded-xl px-3 py-3 text-[15px] font-medium transition-colors";
 
 // A link is "current" when it points at the page we are on. "Home" is the landing page ("/").
@@ -33,7 +33,7 @@ function DesktopNavItem({ item, current }) {
       item={item}
       aria-current={current ? "page" : undefined}
       className={`${DESKTOP_LINK} ${
-        current ? "bg-primary-50 text-primary-600" : "text-ink-600 hover:bg-surface hover:text-primary-600"
+        current ? "text-primary-600 after:absolute after:bottom-0.5 after:left-1/2 after:h-1 after:w-1 after:-translate-x-1/2 after:rounded-full after:bg-accent-500" : "text-ink-600 hover:bg-surface hover:text-primary-600"
       }`}
     />
   );
@@ -104,24 +104,21 @@ export default function LandingNavbar() {
 
   return (
     <>
-      <header id="top" className="sticky top-0 z-40 border-b border-primary-100 bg-white">
+      <header id="top" className="sticky top-0 z-40 pointer-events-none">
         <nav
-          className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:grid lg:h-20 lg:grid-cols-[1fr_auto_1fr] lg:px-8"
+          className="mx-auto flex min-h-[80px] max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:min-h-[96px] lg:px-8"
           aria-label="Main"
         >
-          <LandingLink item={{ href: "#top" }} className="flex shrink-0 items-center lg:justify-self-start" aria-label="SCORAM home">
+          <LandingLink item={{ to: "/" }} className="pointer-events-auto flex shrink-0 items-center rounded-2xl border border-slate-200/70 bg-white/90 px-3 py-2 shadow-sm backdrop-blur-xl" aria-label="SCORAM home">
             <img src={logo} onError={onLogoError} alt="SCORAM — Learn, Discuss, Score" className="h-9 w-auto lg:h-11" />
           </LandingLink>
 
-          {/* Centre: the two destinations. The 1fr / auto / 1fr grid keeps them truly centred whatever the width of
-              the logo and the buttons on either side. */}
-          <div className="hidden items-center gap-1 lg:flex">
+          {/* Independent floating navigation capsule, aligned right. */}
+          <div className="pointer-events-auto hidden items-center gap-1 rounded-full border border-slate-200/80 bg-white/85 p-2 shadow-sm backdrop-blur-xl lg:flex">
             {navLinks.map((item) => (
               <DesktopNavItem key={item.label} item={item} current={isCurrent(item)} />
             ))}
-          </div>
 
-          <div className="hidden items-center gap-2.5 lg:flex lg:justify-self-end">
             <Link
               to="/login"
               className="whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-semibold text-primary-600 transition-colors hover:bg-surface"
@@ -130,14 +127,14 @@ export default function LandingNavbar() {
             </Link>
             <Link
               to="/download-app"
-              className="flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-primary-500 bg-white px-4 py-2.5 text-sm font-semibold text-primary-500 transition-colors hover:bg-primary-50"
+              className="flex items-center gap-1.5 whitespace-nowrap rounded-full bg-slate-100 px-4 py-2.5 text-sm font-semibold text-primary-500 transition-colors hover:bg-primary-50"
             >
               <Smartphone className="h-4 w-4" strokeWidth={2.25} aria-hidden="true" />
               Download App
             </Link>
             <Link
               to="/register"
-              className="whitespace-nowrap rounded-xl bg-primary-500 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-600"
+              className="whitespace-nowrap rounded-full bg-primary-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-600"
             >
               Register
             </Link>
@@ -152,7 +149,7 @@ export default function LandingNavbar() {
             aria-label={drawerOpen ? "Close menu" : "Open menu"}
             aria-expanded={drawerOpen}
             aria-controls="landing-mobile-menu"
-            className="flex h-10 w-10 items-center justify-center rounded-xl border border-primary-100 bg-white text-primary-600 lg:hidden"
+            className="pointer-events-auto flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white/90 text-primary-600 shadow-sm backdrop-blur-xl lg:hidden"
           >
             {drawerOpen ? <X className="h-5 w-5" strokeWidth={2.25} /> : <Menu className="h-5 w-5" strokeWidth={2.25} />}
           </button>

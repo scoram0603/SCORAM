@@ -21,7 +21,7 @@ const STEPS = [
 
 export default function DownloadApp() {
   return (
-    <div className="min-h-screen overflow-x-hidden bg-white">
+    <div className="min-h-screen overflow-x-clip bg-white">
       <RouteSeo routeKey="downloadApp" />
       <LandingNavbar />
 

@@ -26,7 +26,7 @@ function LinkedInGlyph() {
   );
 }
 
-export default function TeamMemberCard({ member, priority = false }) {
+export default function TeamMemberCard({ member, priority = false, editorial = false, reverse = false }) {
   const [failed, setFailed] = useState(false);
   const [expanded, setExpanded] = useState(false);
 
@@ -38,8 +38,8 @@ export default function TeamMemberCard({ member, priority = false }) {
   const bioId = `team-bio-${member.id}`;
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-xl2 border border-primary-100 bg-white shadow-card transition-shadow duration-200 hover:shadow-cardHover">
-      <div className="relative aspect-[4/5] w-full overflow-hidden bg-primary-50">
+    <article className={editorial ? "grid items-center gap-7 border-b border-slate-200 pb-12 md:grid-cols-2 md:gap-16" : "group flex h-full flex-col overflow-hidden rounded-xl2 border border-primary-100 bg-white shadow-card transition-shadow duration-200 hover:shadow-cardHover"}>
+      <div className={editorial ? `relative mx-auto aspect-[4/5] w-full max-w-[340px] overflow-hidden rounded-2xl bg-slate-100 ${reverse ? "md:order-1" : "md:order-2"}` : "relative aspect-[4/5] w-full overflow-hidden bg-primary-50"}>
         {photo ? (
           <img
             src={photo}
@@ -54,19 +54,19 @@ export default function TeamMemberCard({ member, priority = false }) {
         )}
       </div>
 
-      <div className="flex flex-1 flex-col p-5">
-        <h3 className="text-lg font-bold leading-snug text-primary-600">{member.fullName}</h3>
-        <p className="mt-1 text-sm font-semibold text-accent-600">{member.designation}</p>
+      <div className={editorial ? `flex flex-col ${reverse ? "md:order-2" : "md:order-1"}` : "flex flex-1 flex-col p-5"}>
+        <h3 className={editorial ? "text-3xl font-bold tracking-tight text-primary-600 sm:text-4xl" : "text-lg font-bold leading-snug text-primary-600"}>{member.fullName}</h3>
+        <p className={editorial ? "mt-3 text-sm font-semibold uppercase tracking-widest text-accent-600" : "mt-1 text-sm font-semibold text-accent-600"}>{member.designation}</p>
 
         {bio && (
           <div className="mt-3">
             <p
               id={bioId}
-              className={`whitespace-pre-line text-sm leading-6 text-ink-600 ${expanded || !longBio ? "" : "line-clamp-4"}`}
+              className={`whitespace-pre-line text-ink-600 ${editorial ? "text-base leading-8" : "text-sm leading-6"} ${editorial || expanded || !longBio ? "" : "line-clamp-4"}`}
             >
               {bio}
             </p>
-            {longBio && (
+            {!editorial && longBio && (
               <button
                 type="button"
                 onClick={() => setExpanded((v) => !v)}
@@ -100,7 +100,8 @@ export default function TeamMemberCard({ member, priority = false }) {
 }
 
 // Skeleton with the same frame as a real card, so the layout doesn't move when the data arrives.
-export function TeamMemberCardSkeleton() {
+export function TeamMemberCardSkeleton({ editorial = false, reverse = false } = {}) {
+  if (editorial) return <div aria-hidden="true" className="grid items-center gap-7 border-b border-slate-200 pb-12 md:grid-cols-2 md:gap-16"><div className={`mx-auto aspect-[4/5] w-full max-w-[340px] animate-pulse rounded-2xl bg-slate-100 ${reverse ? "md:order-1" : "md:order-2"}`} /><div className={`space-y-4 ${reverse ? "md:order-2" : "md:order-1"}`}><div className="h-9 w-2/3 animate-pulse rounded bg-slate-100"/><div className="h-4 w-1/2 animate-pulse rounded bg-slate-100"/><div className="h-24 animate-pulse rounded bg-slate-100"/></div></div>;
   return (
     <div aria-hidden="true" className="flex h-full flex-col overflow-hidden rounded-xl2 border border-primary-100 bg-white">
       <div className="aspect-[4/5] w-full animate-pulse bg-primary-50" />

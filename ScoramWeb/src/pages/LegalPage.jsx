@@ -90,7 +90,7 @@ export default function LegalPage({
   }, [sections]);
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-white">
+    <div className="min-h-screen overflow-x-clip bg-white">
       <Seo title={seoTitle || title} path={path} description={description} />
       <LandingNavbar />
 

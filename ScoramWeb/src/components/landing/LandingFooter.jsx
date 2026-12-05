@@ -1,4 +1,3 @@
-import { Link } from "react-router-dom";
 import { Mail, Phone, MapPin } from "lucide-react";
 import defaultLogo from "../../assets/scoram-logo-horizontal.png";
 import LandingLink from "./LandingLink";
@@ -15,7 +14,7 @@ function FooterColumn({ title, items }) {
   return (
     <div>
       <h4 className="text-sm font-bold text-white">{title}</h4>
-      <ul className="mt-4 space-y-2.5">
+      <ul className="mt-4 space-y-1.5">
         {items.map((item) => (
           <li key={item.label}>
             <FooterLink item={item} />
@@ -30,9 +29,9 @@ export default function LandingFooter() {
   const { src: logoSrc, onError: onLogoError } = useSlotImage("logo");
   const logo = logoSrc || defaultLogo;
   return (
-    <footer className="bg-primary-900 pt-16 text-white">
-      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-8 px-4 pb-12 sm:px-6 md:grid-cols-5 lg:px-8">
-        <div className="col-span-2 md:col-span-2">
+    <footer className="bg-primary-900 pt-10 text-white">
+      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-6 px-4 pb-8 sm:px-6 md:grid-cols-4 lg:grid-cols-6 lg:px-8">
+        <div className="col-span-2 md:col-span-1 lg:col-span-2">
           {/* The logo PNG has an opaque white background, so the old brightness-0/invert filter turned it into a
               plain white block. Keep the real colours on a white rounded tile instead. */}
           <span className="inline-flex rounded-xl bg-white px-3 py-2">

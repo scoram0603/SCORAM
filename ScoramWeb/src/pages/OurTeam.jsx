@@ -18,8 +18,8 @@ import { useTeamMembers } from "../hooks/useTeamMembers";
 // information is verified. The three "principles" are product principles, not feature claims.
 
 const HERO = {
-  eyebrow: "The people behind SCORAM",
-  title: "Meet Our Leadership Team",
+  eyebrow: "The people. The purpose. The vision.",
+  title: "Building the Future of Learning.",
   description:
     "A dedicated team working together to make competitive exam preparation smarter, more accessible, and more effective for every aspirant.",
 };
@@ -65,14 +65,14 @@ const CTA = {
 // DOM; flex-col-reverse only flips it visually so it climbs.
 function StoryVisual({ steps }) {
   return (
-    <div className="rounded-xl2 border border-primary-100 bg-white p-6 sm:p-8">
+    <div className="border-l-2 border-accent-500 bg-white p-6 sm:p-8">
       <ol className="flex flex-col-reverse gap-3" aria-label="How preparation becomes more meaningful">
         {steps.map((label, i) => {
           const last = i === steps.length - 1;
           return (
             <li
               key={label}
-              className="flex items-center gap-3 rounded-xl bg-primary-50/70 px-4 py-3.5 ring-1 ring-primary-100"
+              className="flex items-center gap-3 rounded-xl bg-slate-50 px-4 py-3.5 ring-1 ring-primary-100"
               style={{ marginLeft: `${i * 7}%` }}
             >
               <span
@@ -93,9 +93,9 @@ function LeadershipSection({ members, loading, error, reload }) {
   if (loading) {
     // Same grid as the real cards, so nothing jumps when the data arrives.
     body = (
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4" aria-busy="true" aria-label="Loading leadership team">
+      <div className="grid grid-cols-1 gap-12" aria-busy="true" aria-label="Loading leadership team">
         {Array.from({ length: LEADERSHIP_SKELETONS }, (_, i) => (
-          <TeamMemberCardSkeleton key={i} />
+          <TeamMemberCardSkeleton key={i} editorial reverse={i % 2 === 1} />
         ))}
       </div>
     );
@@ -122,10 +122,10 @@ function LeadershipSection({ members, loading, error, reload }) {
     );
   } else {
     body = (
-      <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
+      <ul className="grid grid-cols-1 gap-12">
         {members.map((member, i) => (
           <li key={member.id}>
-            <TeamMemberCard member={member} priority={i < 4} />
+            <TeamMemberCard member={member} priority={i === 0} editorial reverse={i % 2 === 1} />
           </li>
         ))}
       </ul>
@@ -134,9 +134,9 @@ function LeadershipSection({ members, loading, error, reload }) {
 
   return (
     <section className="bg-white" aria-labelledby="ot-leadership-title">
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
-        <h2 id="ot-leadership-title" className="sr-only">
-          Leadership team
+      <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+        <h2 id="ot-leadership-title" className="mb-12 text-3xl font-bold tracking-tight text-primary-600 sm:text-4xl">
+          The People Behind SCORAM
         </h2>
         {body}
       </div>
@@ -154,7 +154,7 @@ function MessagesBlock({ members }) {
       <h3 className="text-sm font-bold uppercase tracking-[0.16em] text-primary-500">{MESSAGES_HEADING}</h3>
       <ul className="mt-6 grid gap-5 md:grid-cols-2">
         {withMessage.map((m) => (
-          <li key={m.id} className="rounded-xl2 border border-primary-100 bg-white p-6">
+          <li key={m.id} className="border-l-2 border-accent-500 bg-white p-6">
             <figure>
               <blockquote className="text-lg font-semibold leading-snug text-ink-900">“{m.message.trim()}”</blockquote>
               <figcaption className="mt-4 text-sm text-ink-600">
@@ -174,9 +174,9 @@ export default function OurTeam() {
   const { members, loading, error, reload } = useTeamMembers();
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-white">
+    <div className="min-h-screen overflow-x-clip bg-white">
       <Seo
-        title="Our Team | SCORAM"
+        title="Inside SCORAM | SCORAM"
         description="Meet the leadership team behind SCORAM, working together to make competitive exam preparation smarter, accessible, and more effective."
         path="/our-team"
       />
@@ -184,7 +184,7 @@ export default function OurTeam() {
 
       <main>
         {/* 1 -- Hero: deliberately light and compact */}
-        <section className="border-b border-primary-100 bg-surface" aria-labelledby="ot-hero-title">
+        <section className="border-b border-slate-100 bg-white" aria-labelledby="ot-hero-title">
           <div className="mx-auto max-w-4xl px-4 py-14 text-center sm:px-6 sm:py-16 lg:px-8 lg:py-20">
             <p className="inline-flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.18em] text-accent-600">
               <span aria-hidden="true" className="h-0.5 w-8 bg-accent-500" />
@@ -193,7 +193,7 @@ export default function OurTeam() {
             </p>
             <h1
               id="ot-hero-title"
-              className="mt-5 text-4xl font-extrabold leading-tight tracking-tight text-primary-600 sm:text-5xl"
+              className="mt-5 text-4xl font-bold leading-tight tracking-tight text-primary-600 sm:text-6xl"
             >
               {HERO.title}
             </h1>
@@ -205,7 +205,7 @@ export default function OurTeam() {
         <LeadershipSection members={members} loading={loading} error={error} reload={reload} />
 
         {/* 3 -- Our Vision */}
-        <section className="bg-secondary-50" aria-labelledby="ot-vision-title">
+        <section className="bg-slate-50" aria-labelledby="ot-vision-title">
           <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent-600">{VISION.eyebrow}</p>
             <h2
@@ -217,7 +217,9 @@ export default function OurTeam() {
             <p className="mt-5 max-w-3xl text-lg font-medium leading-8 text-ink-900">{VISION.lead}</p>
             <p className="mt-4 max-w-3xl text-base leading-8 text-ink-600 sm:text-lg">{VISION.description}</p>
 
-            <ol className="mt-12 grid gap-10 md:grid-cols-3 md:gap-0">
+            <div className="mt-12 border-t border-slate-200 pt-8"><p className="text-xs font-semibold uppercase tracking-widest text-accent-600">Our Mission</p><h3 className="mt-3 text-2xl font-bold text-primary-600">Make meaningful preparation accessible.</h3><p className="mt-3 max-w-3xl leading-8 text-ink-600">Bring practice resources and progress insights together so aspirants can learn with clarity and confidence.</p></div>
+            <h3 className="mt-12 text-2xl font-bold text-primary-600">Our Core Values</h3>
+            <ol className="mt-8 grid gap-10 md:grid-cols-3 md:gap-0">
               {VISION.principles.map((item, i) => {
                 const last = i === VISION.principles.length - 1;
                 return (
@@ -225,9 +227,9 @@ export default function OurTeam() {
                     {/* node on the progress line; the last one is the goal */}
                     <span
                       aria-hidden="true"
-                      className={`absolute -top-[7px] left-0 h-3 w-3 rounded-full ring-4 ring-secondary-50 ${last ? "bg-accent-500" : "bg-primary-500"}`}
+                      className={`absolute -top-[7px] left-0 h-3 w-3 rounded-full ring-4 ring-slate-50 ${last ? "bg-accent-500" : "bg-primary-500"}`}
                     />
-                    <p className="text-4xl font-extrabold leading-none tracking-tight text-secondary-500">{`0${i + 1}`}</p>
+                    <p className="text-4xl font-extrabold leading-none tracking-tight text-primary-600">{`0${i + 1}`}</p>
                     <h3 className="mt-4 text-base font-bold uppercase tracking-wide text-primary-600">{item.title}</h3>
                     <p className="mt-2 max-w-xs text-base leading-7 text-ink-600">{item.text}</p>
                   </li>
@@ -263,7 +265,7 @@ export default function OurTeam() {
             <div className="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
               <Link
                 to={CTA.primary.to}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-accent-500 px-7 py-3.5 text-base font-bold text-primary-900 shadow-floating transition-colors hover:bg-accent-100 focus-visible:outline-white"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-accent-500 px-7 py-3.5 text-base font-bold text-primary-900  transition-colors hover:bg-accent-100 focus-visible:outline-white"
               >
                 {CTA.primary.label}
                 <ArrowRight className="h-4 w-4" strokeWidth={2.75} />

@@ -24,7 +24,7 @@ import {
 // the product pages are still linked from the footer (footerLinks below).
 export const navLinks = [
   { label: "Home", href: "#top" },
-  { label: "Our Team", to: "/our-team" },
+  { label: "Inside SCORAM", to: "/our-team" },
 ];
 
 export const footerLinks = {
@@ -39,7 +39,7 @@ export const footerLinks = {
     { label: "Mock Tests", to: "/tests/mock" },
     { label: "Quizzes", to: "/quizzes" },
     { label: "Smart Progress", href: "#smart-progress" },
-    { label: "Our Team", to: "/our-team" },
+    { label: "Inside SCORAM", to: "/our-team" },
   ],
   community: [
     { label: "Group Chat", to: "/chat" },

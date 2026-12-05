@@ -57,7 +57,7 @@ export default function OurTeamSection() {
     <section id="our-team" className="bg-surface py-20 lg:py-28" aria-labelledby="landing-team-title">
       <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
         <ScrollReveal className="text-center">
-          <p className="text-sm font-semibold uppercase tracking-wide text-teal-500">Our Team</p>
+          <p className="text-sm font-semibold uppercase tracking-wide text-teal-500">Inside SCORAM</p>
           <h2 id="landing-team-title" className="mt-2 text-3xl font-extrabold tracking-tight text-ink-900 sm:text-4xl">
             Built with a Purpose. Driven by Aspirants.
           </h2>

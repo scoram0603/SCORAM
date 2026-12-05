@@ -33,14 +33,14 @@ function renderPage(path = "/our-team") {
 beforeEach(() => vi.mocked(getTeamMembers).mockReset());
 afterEach(cleanup);
 
-describe("Our Team page", () => {
+describe("Inside SCORAM page", () => {
   it("has the new hero copy, in order, and sets the page title", async () => {
     vi.mocked(getTeamMembers).mockResolvedValue(MEMBERS);
     renderPage();
-    expect(screen.getByText("The people behind SCORAM")).toBeTruthy();
-    expect(screen.getByRole("heading", { level: 1, name: "Meet Our Leadership Team" })).toBeTruthy();
+    expect(screen.getByText("The people. The purpose. The vision.")).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1, name: "Building the Future of Learning." })).toBeTruthy();
     expect(screen.getByText(/A dedicated team working together to make competitive exam preparation smarter, more accessible, and more effective for every aspirant\./)).toBeTruthy();
-    await waitFor(() => expect(document.title).toBe("Our Team | SCORAM"));
+    await waitFor(() => expect(document.title).toBe("Inside SCORAM | SCORAM"));
   });
 
   it("renders one card per member from the API, in the order given, without hard-coding the count", async () => {
@@ -49,6 +49,18 @@ describe("Our Team page", () => {
     await screen.findByRole("heading", { name: "Raja Babu" });
     const names = screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent).filter((t) => MEMBERS.some((m) => m.fullName === t));
     expect(names).toEqual(MEMBERS.map((m) => m.fullName));
+  });
+
+  it("alternates editorial rows and displays the full biography", async () => {
+    const biography = "Full biography. ".repeat(30);
+    vi.mocked(getTeamMembers).mockResolvedValue([{ ...MEMBERS[0], biography }, MEMBERS[1]]);
+    renderPage();
+    const first = (await screen.findByRole("heading", { name: MEMBERS[0].fullName })).closest("article");
+    const second = screen.getByRole("heading", { name: MEMBERS[1].fullName }).closest("article");
+    expect(first.firstElementChild.className).toContain("md:order-2");
+    expect(second.firstElementChild.className).toContain("md:order-1");
+    expect(first.querySelector("[id^=team-bio-]").className).not.toContain("line-clamp");
+    expect(within(first).queryByRole("button", { name: "Read more" })).toBeNull();
   });
 
   it("handles a different number of members (here 2) the same way", async () => {
@@ -97,9 +109,9 @@ describe("Our Team page", () => {
     expect(downloads.every((a) => a.getAttribute("href") === "/download-app")).toBe(true);
   });
 
-  it.each(["/vision", "/the-vision"])("redirects the old %s URL to the Our Team page", async (path) => {
+  it.each(["/vision", "/the-vision"])("redirects the old %s URL to the Inside SCORAM page", async (path) => {
     vi.mocked(getTeamMembers).mockResolvedValue(MEMBERS);
     renderPage(path);
-    expect(await screen.findByRole("heading", { level: 1, name: "Meet Our Leadership Team" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { level: 1, name: "Building the Future of Learning." })).toBeTruthy();
   });
 });
