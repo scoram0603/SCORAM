@@ -1,58 +1,51 @@
-import { useSlotImage } from "../../hooks/useSlotImage";
+import { useState } from "react";
+import { useTeamMembers } from "../../hooks/useTeamMembers";
+import { resolveTeamPhotoUrl } from "../../config/teamMedia";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import ScrollReveal from "./ScrollReveal";
 
-// Landing teaser for the full /our-team page (pages/OurTeam.jsx). Photos are the same files that page uses,
-// served from /public/assets/team/; if one fails to load the card falls back to the initial.
-const MEMBERS = [
-  {
-    name: "Naman Priyadarshi",
-    role: "Founder",
-    photo: "/assets/team/sarvoch.jpg",
-    slot: "founder-sarvoch",
-    alt: "Naman Priyadarshi, Founder of SCORAM",
-    line: "Envisioned SCORAM as a platform that makes exam preparation more focused, structured, and meaningful.",
-  },
-  {
-    name: "Dishu Jay",
-    role: "Co-founder",
-    photo: "/assets/team/durgesh.jpg",
-    slot: "founder-durgesh",
-    alt: "Dishu Jay, Co-founder of SCORAM",
-    line: "Turns the vision into a practical digital experience, with a focus on technology, usability, and continuous improvement.",
-  },
-];
+// Only active founders returned by the public team API, in its display order.
+export function selectFounders(members) {
+  return members.filter((member) => {
+    const role = String(member.designation ?? "").trim().toLowerCase().replace(/[\s\-–—]/g, "");
+    return role === "founder" || role === "cofounder";
+  });
+}
 
 function MemberCard({ member }) {
-  const { src, onError, exhausted } = useSlotImage(member.slot, { fallbackSrc: member.photo });
+  const [failed, setFailed] = useState(false);
+  const src = resolveTeamPhotoUrl(member.photoUrl);
+  const alt = `${member.fullName}, ${member.designation} at SCORAM`;
   return (
     <div className="flex flex-col items-center rounded-2xl border border-primary-100 bg-white p-6 text-center shadow-card">
       <div className="h-28 w-28 overflow-hidden rounded-full bg-primary-50 ring-4 ring-primary-100">
-        {exhausted ? (
-          <div role="img" aria-label={member.alt} className="flex h-full w-full items-center justify-center bg-primary-500 text-4xl font-bold text-white">
-            {member.name.charAt(0)}
+        {(!src || failed) ? (
+          <div role="img" aria-label={alt} className="flex h-full w-full items-center justify-center bg-primary-500 text-4xl font-bold text-white">
+            {member.fullName.charAt(0)}
           </div>
         ) : (
           <img
             key={src}
             src={src}
-            alt={member.alt}
+            alt={alt}
             loading="lazy"
             decoding="async"
-            onError={onError}
+            onError={() => setFailed(true)}
             className="h-full w-full object-cover object-[center_18%]"
           />
         )}
       </div>
-      <h3 className="mt-4 text-lg font-extrabold text-ink-900">{member.name}</h3>
-      <p className="mt-0.5 text-sm font-semibold text-teal-500">{member.role}</p>
-      <p className="mt-3 max-w-xs text-sm leading-relaxed text-ink-600">{member.line}</p>
+      <h3 className="mt-4 text-lg font-extrabold text-ink-900">{member.fullName}</h3>
+      <p className="mt-0.5 text-sm font-semibold text-teal-500">{member.designation}</p>
+      {member.biography?.trim() && <p className="mt-3 max-w-xs whitespace-pre-line text-sm leading-relaxed text-ink-600">{member.biography}</p>}
     </div>
   );
 }
 
 export default function OurTeamSection() {
+  const { members, loading, error, reload } = useTeamMembers();
+  const founders = selectFounders(members);
   return (
     <section id="our-team" className="bg-surface py-20 lg:py-28" aria-labelledby="landing-team-title">
       <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
@@ -67,9 +60,12 @@ export default function OurTeamSection() {
         </ScrollReveal>
 
         <div className="mx-auto mt-10 grid max-w-3xl grid-cols-1 gap-6 sm:grid-cols-2">
-          {MEMBERS.map((m, i) => (
-            <ScrollReveal key={m.name} delay={i * 120}>
-              <MemberCard member={m} />
+          {loading && <p role="status" className="col-span-full text-center text-ink-600">Loading leadership profiles…</p>}
+          {error && <div role="alert" className="col-span-full text-center text-ink-600">Unable to load leadership profiles. <button type="button" onClick={reload} className="font-semibold text-primary-600 underline">Try again</button></div>}
+          {!loading && !error && founders.length === 0 && <p className="col-span-full text-center text-ink-600">Leadership profiles are coming soon.</p>}
+          {!loading && !error && founders.map((m, i) => (
+            <ScrollReveal key={m.id} delay={i * 120}>
+              <MemberCard key={`${m.id}:${m.photoUrl}`} member={m} />
             </ScrollReveal>
           ))}
         </div>
